@@ -4,7 +4,8 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-   "start": "node local-server.cjs"
+    "start": "node local-server.cjs",
     "test": "node --test"
   }
 }
+
