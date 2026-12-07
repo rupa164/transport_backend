@@ -1,5 +1,5 @@
 
-const { createServer } = require("../server");
+const { createServer } = require("../local-server.cjs");
 
 const server = createServer();
 

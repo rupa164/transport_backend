@@ -1,6 +1,6 @@
 const { after, before, test } = require("node:test");
 const assert = require("node:assert/strict");
-const { createServer } = require("./server");
+const { createServer } = require("./local-server.cjs")
 
 const server = createServer({ loginCode: "1234" });
 let backendUrl;
