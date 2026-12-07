@@ -1,10 +1,16 @@
 
+function sendJson(response, status, body) {
+  response.statusCode = status;
+  response.setHeader("Content-Type", "application/json; charset=utf-8");
+  response.end(JSON.stringify(body));
+}
+
 module.exports = (req, res) => {
   const frontendOrigin =
     process.env.FRONTEND_ORIGIN ||
     "https://transport-frontend-zeta.vercel.app";
 
-  const origin = req.headers.origin;
+  const origin = req.headers && req.headers.origin;
 
   res.setHeader("Access-Control-Allow-Origin", frontendOrigin);
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
@@ -12,15 +18,16 @@ module.exports = (req, res) => {
   res.setHeader("Vary", "Origin");
 
   if (origin && origin !== frontendOrigin) {
-    return res.status(403).json({ error: "Origin not allowed" });
+    return sendJson(res, 403, { error: "Origin not allowed" });
   }
 
   if (req.method === "OPTIONS") {
-    return res.status(204).end();
+    res.statusCode = 204;
+    return res.end();
   }
 
   if (req.method !== "POST") {
-    return res.status(405).json({ error: "Method not allowed" });
+    return sendJson(res, 405, { error: "Method not allowed" });
   }
 
   const loginCode = process.env.LOGIN_CODE || "1234";
@@ -31,8 +38,8 @@ module.exports = (req, res) => {
     typeof payload.code !== "string" ||
     payload.code !== loginCode
   ) {
-    return res.status(401).json({ error: "Invalid code" });
+    return sendJson(res, 401, { error: "Invalid code" });
   }
 
-  return res.status(200).json({ success: true });
+  return sendJson(res, 200, { success: true });
 };
