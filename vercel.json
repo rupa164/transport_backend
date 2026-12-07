@@ -1,15 +1,4 @@
 
 {
-  "version": 2,
-  "functions": {
-    "api/index.js": {
-      "includeFiles": "server.js"
-    }
-  },
-  "rewrites": [
-    {
-      "source": "/api/(.*)",
-      "destination": "/api"
-    }
-  ]
+  "version": 2
 }

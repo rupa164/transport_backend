@@ -5,7 +5,7 @@
   "private": true,
   "main": "api/login.js",
   "scripts": {
-    "start": "node local-server.cjs",
+    "start": "node local-server.cjs.js",
     "test": "node --test"
   }
 }
