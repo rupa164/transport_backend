@@ -30,7 +30,11 @@ module.exports = (req, res) => {
     return sendJson(res, 405, { error: "Method not allowed" });
   }
 
-  const loginCode = process.env.LOGIN_CODE || "1234";
+  const loginCode = process.env.LOGIN_CODE || (process.env.NODE_ENV === "production" ? null : "1234");
+  if (!loginCode) {
+    return sendJson(res, 500, { error: "Login service is not configured." });
+  }
+
   const payload = req.body;
 
   if (

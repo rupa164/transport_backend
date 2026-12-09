@@ -14,7 +14,7 @@ function sendJson(response, status, body, origin) {
 }
 
 function createServer({
-  loginCode = process.env.LOGIN_CODE || "1234",
+  loginCode = process.env.LOGIN_CODE || (process.env.NODE_ENV === "production" ? null : "1234"),
   frontendOrigin = process.env.FRONTEND_ORIGIN || "http://localhost:3000",
 } = {}) {
   return http.createServer((request, response) => {
@@ -41,17 +41,25 @@ function createServer({
       return;
     }
 
+    if (!loginCode) {
+      sendJson(response, 500, { error: "Login service is not configured." }, frontendOrigin);
+      request.resume();
+      return;
+    }
+
     let body = "";
+    let bodyTooLarge = false;
     request.on("data", (chunk) => {
+      if (bodyTooLarge) return;
       body += chunk;
       if (Buffer.byteLength(body) > maxBodySize) {
+        bodyTooLarge = true;
         sendJson(response, 413, { error: "Request body too large" }, frontendOrigin);
-        request.destroy();
       }
     });
 
     request.on("end", () => {
-      if (response.writableEnded) return;
+      if (bodyTooLarge || response.writableEnded) return;
 
       let payload;
       try {
